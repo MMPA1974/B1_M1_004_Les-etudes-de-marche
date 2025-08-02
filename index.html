@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1_M1_004_Les études de marché</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #d1d5db;
+        }
+        /* New Color Palette: Lime, Emerald, Cyan */
+        .brand-lime { color: #a3e635; }
+        .brand-emerald { color: #34d399; }
+        .brand-cyan { color: #22d3ee; }
+        .brand-sky { color: #38bdf8; }
+        .brand-violet { color: #8b5cf6; }
+        
+        .bg-brand-lime { background-color: #a3e635; }
+        .bg-brand-emerald { background-color: #34d399; }
+        .bg-brand-cyan { background-color: #22d3ee; }
+
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .quiz-option:hover { background-color: #374151; }
+        .tab-button { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .tab-button.active { background-color: #a3e635; color: #111827; border-color: #a3e635; }
+        .tab-button:not(.active) { background-color: #1f2937; color: #d1d5db; border-color: #4b5563; }
+        
+        .course-content h3 { font-size: 1.875rem; font-weight: 700; color: #8b5cf6; margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #4b5563; }
+        .course-content h4 { font-size: 1.5rem; font-weight: 600; color: #34d399; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .course-content p { margin-bottom: 1rem; line-height: 1.75; }
+        .course-content ul { list-style: none; padding-left: 1rem; margin-bottom: 1rem; }
+        .course-content li { margin-bottom: 0.75rem; position: relative; padding-left: 1.5rem; }
+        .course-content li::before { content: '→'; position: absolute; left: 0; color: #a3e635; font-weight: bold; }
+        
+        .reflection-box { background-color: #1f2937; padding: 1rem; margin-top: 1.5rem; border-radius: 0.25rem; border-left: 4px solid #22d3ee; }
+        .reflection-box p { margin: 0; }
+        
+        #fireworks-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; animation: firework-animation 3s forwards; }
+        @keyframes firework-animation { 0% { transform: translateY(100vh) scale(1); opacity: 1; } 100% { transform: translateY(-10vh) scale(0); opacity: 0; } }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+        .modal-content { background-color: #1f2937; padding: 2rem; border-radius: 1rem; max-width: 90%; width: 500px; position: relative; transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; line-height: 1; }
+    </style>
+</head>
+<body class="text-gray-300">
+    <div id="fireworks-container"></div>
+    <div id="modal-overlay" class="modal-overlay">
+        <div id="modal-content" class="modal-content">
+            <span id="modal-close" class="modal-close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black brand-lime mb-4">
+                <span class="block text-2xl font-semibold text-gray-400">B1_M1_004</span>
+                <span class="block mt-1 text-4xl">Les études de marché</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto">Un outil interactif pour ne pas naviguer à l'aveugle et sécuriser vos décisions.</p>
+        </header>
+
+        <div class="flex flex-wrap justify-center gap-4 mb-12">
+            <button id="tab-course" class="tab-button active">Documentation</button>
+            <button id="tab-infographic" class="tab-button">L'Infographie Interactive</button>
+            <button id="tab-casestudy" class="tab-button">Étude de Cas : Swiffer</button>
+            <button id="tab-glossary" class="tab-button">📚 Glossaire</button>
+        </div>
+
+        <main>
+            <div id="course-content" class="course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="casestudy-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="glossary-content" class="hidden course-content bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10"></div>
+            <div id="infographic-content" class="hidden space-y-16">
+                
+                <section id="piliers" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-violet mb-2 text-center">1. Les 4 Piliers d'une Étude Complète</h2>
+                    <p class="text-center text-gray-400 mb-8 max-w-2xl mx-auto">Pour une vision à 360°, une étude robuste doit analyser quatre domaines interconnectés.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-center">
+                        <div class="bg-gray-900 p-6 rounded-xl cursor-pointer hover:bg-gray-700 transition-colors" onclick="showPillarInfo('L\'Environnement', '🌍', 'Analyse PESTEL : Comprendre les forces externes (Politiques, Économiques, Socioculturelles, Technologiques, Écologiques, Légales) qui influencent votre marché.')"><p class="text-4xl mb-3">🌍</p><h3 class="font-bold text-lg text-cyan-400">L'Environnement</h3></div>
+                        <div class="bg-gray-900 p-6 rounded-xl cursor-pointer hover:bg-gray-700 transition-colors" onclick="showPillarInfo('La Demande', '👥', 'Qui sont les clients ? Quels sont leurs besoins, leurs motivations, leurs freins ? C\'est la question centrale pour définir votre cible.')"><p class="text-4xl mb-3">👥</p><h3 class="font-bold text-lg text-lime-400">La Demande</h3></div>
+                        <div class="bg-gray-900 p-6 rounded-xl cursor-pointer hover:bg-gray-700 transition-colors" onclick="showPillarInfo('L\'Offre et la Concurrence', '⚔️', 'Qui sont vos concurrents directs et indirects ? Quelles sont leurs forces et faiblesses ? Comprendre le jeu concurrentiel est vital.')"><p class="text-4xl mb-3">⚔️</p><h3 class="font-bold text-lg text-emerald-400">L'Offre</h3></div>
+                        <div class="bg-gray-900 p-6 rounded-xl cursor-pointer hover:bg-gray-700 transition-colors" onclick="showPillarInfo('La Distribution', '🚚', 'Comment votre produit parviendra-t-il au client final ? Analyser les circuits existants (magasins, vente en ligne...) est essentiel.')"><p class="text-4xl mb-3">🚚</p><h3 class="font-bold text-lg text-sky-400">La Distribution</h3></div>
+                    </div>
+                </section>
+
+                <section id="recherche" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-emerald mb-8 text-center">2. Le Travail de Détective : La Recherche d'Informations</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="text-center bg-gray-900 p-6 rounded-xl">
+                            <p class="text-4xl mb-3">📚</p>
+                            <h3 class="text-2xl font-bold brand-lime mb-2">Recherche Documentaire</h3>
+                            <p class="text-gray-400 mb-4">(Sources secondaires)</p>
+                            <p>Collecter les informations qui existent déjà. Rapide et peu coûteux.</p>
+                            <p class="mt-4 text-sm text-cyan-400">Ex: Rapports INSEE, presse spécialisée, sites des concurrents.</p>
+                        </div>
+                        <div class="text-center bg-gray-900 p-6 rounded-xl">
+                            <p class="text-4xl mb-3">🎙️</p>
+                            <h3 class="text-2xl font-bold brand-lime mb-2">Études de Terrain</h3>
+                            <p class="text-gray-400 mb-4">(Sources primaires)</p>
+                            <p>Créer vos propres données en allant interroger le marché.</p>
+                             <p class="mt-4 text-sm text-cyan-400">Ex: Sondages, entretiens clients, focus groups.</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="processus" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-cyan mb-8 text-center">3. Le Processus de l'Étude, Étape par Étape</h2>
+                    <div class="chart-container h-96"><canvas id="processChart"></canvas></div>
+                </section>
+
+                <section id="stat" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 text-center">
+                     <h2 class="text-3xl font-bold brand-sky mb-4 text-center">4. Un Investissement, Pas une Dépense</h2>
+                    <p class="text-6xl font-black brand-lime">75%</p>
+                    <p class="text-xl text-gray-400 mt-2 max-w-xl mx-auto">C'est le pourcentage d'entreprises qui échouent et qui avouent n'avoir réalisé qu'une étude de marché légère, intuitive voire inexistante (Source: CCI).</p>
+                </section>
+
+                <section id="quiz" class="bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10">
+                    <h2 class="text-3xl font-bold brand-violet mb-8 text-center">Testez vos connaissances</h2>
+                    <div id="quiz-container" class="max-w-2xl mx-auto bg-gray-900 p-8 rounded-xl">
+                        <div id="question-container"><p id="question-text" class="text-xl font-semibold mb-6"></p><div id="options-container" class="space-y-4"></div></div>
+                        <div id="feedback-container" class="mt-6 text-center"><p id="feedback-text" class="text-lg"></p><p id="timer-text" class="text-red-400 font-bold text-2xl mt-2"></p></div>
+                        <div id="completion-container" class="hidden text-center"><p class="text-8xl">🥇</p><p class="text-2xl font-bold text-lime-400 mt-4">Félicitations ! Quiz terminé avec succès !</p><p class="mt-2 text-gray-400">Vous avez les clés pour mener une étude de marché efficace.</p></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="text-center mt-16 border-t border-gray-700 pt-8">
+            <p class="font-bold brand-lime text-xl">Réfléchir avant d'agir</p>
+            <p class="text-gray-400 max-w-2xl mx-auto mt-2">L'étude de marché remplace l'intuition par des faits pour sécuriser vos décisions stratégiques.</p>
+        </footer>
+    </div>
+
+    <script>
+        const courseHTML = `
+            <h3>🧭 Introduction : Ne pas naviguer à l'aveugle</h3>
+            <p>L'étude de marché est une démarche structurée de <strong>collecte et d'analyse d'informations</strong> pour prendre les bonnes décisions marketing et réduire l'incertur. L'objectif n'est pas de trouver des certitudes absolues, mais de remplacer l'intuition par des faits.</p>
+            <h3>🏛️ Partie 1 : Les 4 Piliers d'une Étude Complète</h3>
+            <p>Pour avoir une vision à 360°, une étude de marché robuste doit analyser quatre domaines interconnectés.</p>
+            <ul>
+                <li><strong>L'étude de l'Environnement (PESTEL) :</strong> Analyser les forces externes (Politique, Économique, Socioculturel, Technologique, Écologique, Légal).</li>
+                <li><strong>L'étude de la Demande :</strong> Qui sont les clients ? Combien sont-ils ? Quels sont leurs besoins, motivations et freins ?</li>
+                <li><strong>L'étude de l'Offre et de la Concurrence :</strong> Identifier les concurrents directs et indirects, leurs forces et faiblesses.</li>
+                <li><strong>L'étude de la Distribution :</strong> Comment le produit va-t-il parvenir au client final ?</li>
+            </ul>
+             <div class="reflection-box"><p class="font-bold text-cyan-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">Pour un café que vous souhaitez ouvrir dans votre quartier, quel serait le concurrent indirect le plus pertinent à analyser ?</p></div>
+            <h3>🕵️ Partie 2 : Le Travail de Détective - La Recherche d'Informations</h3>
+            <h4>Les Sources Secondaires (Recherche Documentaire)</h4>
+            <p>Collecter des informations qui existent déjà. C'est rapide et peu coûteux.</p>
+            <ul>
+                <li><strong>Sources internes :</strong> Statistiques de ventes, fichiers clients (CRM), rapports des commerciaux.</li>
+                <li><strong>Sources externes :</strong> INSEE, Chambres de Commerce, presse spécialisée, études de cabinets (Xerfi).</li>
+            </ul>
+            <h4>Les Sources Primaires (Études de Terrain)</h4>
+            <p>Créer vos propres données en allant sur le terrain.</p>
+            <ul>
+                <li><strong>Études qualitatives :</strong> Pour comprendre le "Pourquoi ?" (Entretiens individuels, focus groups).</li>
+                <li><strong>Études quantitatives :</strong> Pour mesurer le "Combien ?" (Sondages, questionnaires).</li>
+            </ul>
+            <h3>🪜 Partie 3 : Le Processus de l'Étude, Étape par Étape</h3>
+            <p>Mener une étude de marché suit un processus logique :</p>
+            <ol>
+                <li>1. Définition du problème et des objectifs.</li>
+                <li>2. Élaboration de la méthodologie (budget, délai, etc.).</li>
+                <li>3. Collecte des informations.</li>
+                <li>4. Traitement et analyse des données.</li>
+                <li>5. Rédaction du rapport et recommandations.</li>
+            </ol>
+            <div class="reflection-box"><p class="font-bold text-cyan-300 mb-2">🤔 À vous de jouer !</p><p class="text-sm text-gray-300">Si vous deviez lancer un sondage pour un nouveau snack bio, quelle serait la première question que vous poseriez ?</p></div>
+        `;
+        const caseStudyHTML = `
+            <h3>🏭 Étude de Cas : Le Swiffer de Procter & Gamble</h3>
+            <p>Le Swiffer est un cas d'école montrant la puissance d'une étude de marché bien menée, en particulier l'étude qualitative et l'observation.</p>
+            <h4>Le Problème : Le Nettoyage est une Corvée</h4>
+            <p>Dans les années 90, P&G voulait innover sur le marché des produits de nettoyage. Au lieu de simplement demander aux gens ce qu'ils voulaient via des sondages, ils ont décidé d'<strong>observer</strong> les gens en train de faire le ménage chez eux (étude ethnographique).</p>
+            <h4>L'Insight Clé Découvert par l'Observation</h4>
+            <ul>
+                <li><strong>Ce que les gens disaient (sondages) :</strong> "Nous voulons des produits plus efficaces, qui nettoient mieux."</li>
+                <li><strong>Ce que les gens faisaient (observation) :</strong> Les chercheurs ont remarqué que les gens passaient presque autant de temps à nettoyer leurs outils (laver la serpillière, rincer l'éponge) qu'à nettoyer leurs sols. C'était une frustration majeure, mais si habituelle que personne ne la mentionnait.</li>
+            </ul>
+            <h4>La Solution : Un Meilleur Outil, pas un Meilleur Savon</h4>
+            <p>L'étude de marché a révélé que le vrai besoin n'était pas un détergent plus puissant, mais une <strong>méthode de nettoyage plus rapide et plus pratique</strong>. De cet insight est né le Swiffer : un balai léger avec des lingettes jetables. Il ne "nettoyait" pas en profondeur comme une serpillière, mais il répondait parfaitement au "job" de dépoussiérer rapidement au quotidien, sans la corvée de nettoyage de l'outil.</p>
+            <h4>Conclusion du Cas</h4>
+            <p>Le succès mondial du Swiffer n'est pas dû à une invention chimique, mais à une <strong>étude de marché qualitative approfondie</strong>. En observant les comportements réels plutôt qu'en se fiant uniquement aux déclarations, P&G a découvert un besoin non formulé et a créé un produit qui a redéfini une catégorie entière.</p>
+        `;
+        const glossaryHTML = `
+            <h3 class="brand-violet !mt-0">📚 Glossaire</h3>
+            <h4>PESTEL</h4><p>Outil d'analyse stratégique pour identifier les influences environnementales (Politique, Économique, Socioculturel, Technologique, Écologique, Légal).</p>
+            <h4>Insight Consommateur</h4><p>Perception fondamentale d'un besoin ou d'une frustration par le consommateur, sur laquelle une marque peut construire sa stratégie.</p>
+            <h4>Sources Primaires</h4><p>Informations collectées spécifiquement pour une étude (sondages, entretiens). Elles sont nouvelles et exclusives.</p>
+            <h4>Sources Secondaires</h4><p>Informations déjà existantes et accessibles (études publiques, articles, données internes).</p>
+            <h4>Focus Group</h4><p>Méthode d'étude qualitative qui réunit un petit groupe de personnes pour discuter d'un sujet, animée par un modérateur.</p>
+            <h4>Mapping Perceptuel</h4><p>Représentation graphique qui positionne des marques ou produits les uns par rapport aux autres sur deux axes (ex: prix et qualité perçue).</p>
+        `;
+
+        document.getElementById('course-content').innerHTML = courseHTML;
+        document.getElementById('casestudy-content').innerHTML = caseStudyHTML;
+        document.getElementById('glossary-content').innerHTML = glossaryHTML;
+
+        const tabs = [
+            { btn: document.getElementById('tab-course'), content: document.getElementById('course-content') },
+            { btn: document.getElementById('tab-infographic'), content: document.getElementById('infographic-content') },
+            { btn: document.getElementById('tab-casestudy'), content: document.getElementById('casestudy-content') },
+            { btn: document.getElementById('tab-glossary'), content: document.getElementById('glossary-content') }
+        ];
+
+        tabs.forEach(tab => {
+            tab.btn.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.content.classList.add('hidden');
+                    t.btn.classList.remove('active');
+                });
+                tab.content.classList.remove('hidden');
+                tab.btn.classList.add('active');
+            });
+        });
+
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+        
+        function showPillarInfo(title, emoji, text) {
+            modalBody.innerHTML = `<div class="text-center"><p class="text-5xl mb-4">${emoji}</p><h3 class="text-2xl font-bold brand-lime mb-4">${title}</h3><p class="text-gray-300">${text}</p></div>`;
+            modalOverlay.classList.add('visible');
+        }
+        
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) { modalOverlay.classList.remove('visible'); } });
+        modalClose.addEventListener('click', () => { modalOverlay.classList.remove('visible'); });
+
+        const quizData = [
+            { question: "L'analyse PESTEL fait partie de l'étude de...", options: ["La Demande", "L'Offre", "L'Environnement", "La Distribution"], correctAnswer: 2 },
+            { question: "Les statistiques de l'INSEE sont un exemple de source...", options: ["Primaire qualitative", "Primaire quantitative", "Secondaire interne", "Secondaire externe"], correctAnswer: 3 },
+            { question: "Un 'focus group' est une méthode d'étude...", options: ["Quantitative", "Documentaire", "Qualitative", "Secondaire"], correctAnswer: 2 },
+            { question: "Quelle est la première étape du processus d'une étude de marché ?", options: ["Collecter les données", "Analyser les concurrents", "Définir le problème et les objectifs", "Rédiger le rapport"], correctAnswer: 2 },
+            { question: "L'insight consommateur est...", options: ["Une opinion sur un produit", "Une donnée démographique", "Un besoin ou une frustration non résolue", "Une statistique de vente"], correctAnswer: 2 },
+            { question: "Dans l'étude de cas Swiffer, quel a été l'insight clé ?", options: ["Les gens voulaient un savon plus puissant", "Le design des balais était démodé", "Le nettoyage des outils de ménage était une corvée", "Les gens ne nettoyaient pas assez souvent"], correctAnswer: 2 },
+            { question: "Selon la statistique citée, quel est le risque d'ignorer l'étude de marché ?", options: ["Un risque de succès modéré", "Un risque élevé d'échec", "Aucun risque particulier", "Un risque de retard de production"], correctAnswer: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let timerInterval;
+        let isBlocked = false;
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const timerTextEl = document.getElementById('timer-text');
+        const questionContainerEl = document.getElementById('question-container');
+        const completionContainerEl = document.getElementById('completion-container');
+
+        function startFireworks() {
+            const container = document.getElementById('fireworks-container');
+            const colors = ['#a3e635', '#34d399', '#22d3ee', '#8b5cf6', '#38bdf8'];
+            for (let i = 0; i < 100; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.left = Math.random() * 100 + 'vw';
+                firework.style.top = Math.random() * 100 + 'vh';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                firework.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(firework);
+                setTimeout(() => firework.remove(), 4000);
+            }
+        }
+
+        function renderQuestion() {
+            feedbackTextEl.textContent = '';
+            timerTextEl.textContent = '';
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.textContent = `Question ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            optionsContainerEl.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('w-full', 'text-left', 'p-4', 'rounded-lg', 'border', 'border-gray-600', 'quiz-option', 'transition-colors', 'duration-200');
+                button.onclick = () => checkAnswer(index);
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (isBlocked) return;
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (selectedIndex === currentQuestion.correctAnswer) {
+                feedbackTextEl.textContent = 'Bonne réponse !';
+                feedbackTextEl.classList.remove('text-red-400');
+                feedbackTextEl.classList.add('text-lime-400');
+                currentQuestionIndex++;
+                setTimeout(() => {
+                    if (currentQuestionIndex < quizData.length) {
+                        renderQuestion();
+                    } else {
+                        questionContainerEl.classList.add('hidden');
+                        completionContainerEl.classList.remove('hidden');
+                        startFireworks();
+                    }
+                }, 1000);
+            } else {
+                feedbackTextEl.textContent = 'Réponse incorrecte. Veuillez relire le document.';
+                feedbackTextEl.classList.remove('text-lime-400');
+                feedbackTextEl.classList.add('text-red-400');
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isBlocked = true;
+            let timeLeft = 60;
+            optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = true);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerTextEl.textContent = `Veuillez patienter ${timeLeft}s...`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerTextEl.textContent = '';
+                    feedbackTextEl.textContent = 'Vous pouvez essayer à nouveau.';
+                    feedbackTextEl.classList.remove('text-red-400');
+                    feedbackTextEl.classList.add('text-gray-400');
+                    isBlocked = false;
+                    optionsContainerEl.querySelectorAll('button').forEach(b => b.disabled = false);
+                }
+            }, 1000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', renderQuestion);
+
+        const chartJsTooltip = { plugins: { tooltip: { callbacks: { title: function(tooltipItems) { const item = tooltipItems[0]; let label = item.chart.data.labels[item.dataIndex]; if (Array.isArray(label)) { return label.join(" "); } return label; } } }, legend: { labels: { color: '#d1d5db', font: { family: 'Inter' } } } } };
+        
+        const processData = {
+            labels: ["1. Définir Problème", "2. Méthodologie", "3. Collecte", "4. Analyse", "5. Rapport"],
+            datasets: [{
+                label: "Progression de l'étude",
+                data: [20, 40, 60, 80, 100],
+                backgroundColor: 'rgba(34, 211, 238, 0.3)',
+                borderColor: '#22d3ee',
+                borderWidth: 2,
+                pointBackgroundColor: '#22d3ee',
+                pointRadius: 5,
+                tension: 0.1
+            }]
+        };
+        new Chart(document.getElementById('processChart'), { type: 'line', data: processData, options: { ...chartJsTooltip, maintainAspectRatio: false, scales: { y: { display: false, beginAtZero: true }, x: { grid: { color: 'rgba(255, 255, 255, 0.2)' }, ticks: { color: '#d1d5db' } } }, plugins: { legend: { display: false } } } });
+    </script>
+</body>
+</html>
